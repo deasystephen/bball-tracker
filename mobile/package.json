@@ -95,7 +95,7 @@
     "browserslist": "^4.28.7",
     "diff": "8.0.3",
     "node-forge": "^1.4.3",
-    "tar": "^7.5.8",
+    "tar": "^7.5.24",
     "@xmldom/xmldom": "^0.8.12",
     "follow-redirects": "^1.16.2",
     "eas-cli": {
