@@ -45,6 +45,8 @@ When adding new features or fixing bugs, always write tests that verify behavior
 
 ## Slow suites and timeouts (#804)
 
+**A fixture whose date is compared with the clock is written relative to now.** When the code under test reads `Date.now()` (a session that "has not started", a link that "has expired"), give the fixture `new Date(Date.now() ± n)`, never a calendar date. `mobile/__tests__/app/practices.test.tsx` carried a practice dated 2026-12-01; the day after, the screen stopped naming it for deletion, `Test Mobile` went red on every pull request and nothing could merge until the fixture changed. A fixed date is fine where only its formatting or its time zone is under test.
+
 The global Jest timeout stays at 10 s and is never raised to quiet a flake. A test that legitimately issues many sequential requests (`invitation-lookup-rate-limit.test.ts` sends 601) passes a per-test timeout (the third `it` argument) derived from its request count (`(count + 1) * per-request budget`), with a comment showing the arithmetic. Prefer shortening the work first: order-independent requests go out in bounded concurrent chunks. A timeout in a test that does not loop is usually a request that never ends or a reused supertest agent against a closed server; on a saturated machine, rerun it alone first, and fix the synchronisation, not the clock.
 
 ## ES-module-only dependencies in backend Jest (pdfkit)

@@ -430,7 +430,14 @@ describe('practice detail: the coach', () => {
   });
 
   it('cancels the series only after a second, explicit confirmation, then leaves', async () => {
-    mockPractice = practice({ seriesId: 'series-1', series: SERIES_INFO });
+    // Relative to now, never a calendar date: the screen names this session
+    // for deletion only while it has not started, and a fixed date in the
+    // fixture turned this test red the day it passed (2026-12-01).
+    mockPractice = practice({
+      seriesId: 'series-1',
+      series: SERIES_INFO,
+      startsAt: new Date(Date.now() + 3 * 86_400_000).toISOString(),
+    });
     const view = render(<PracticeDetailScreen />);
     fireEvent.press(view.getByLabelText('Practice options'));
     fireEvent.press(view.getByText('Cancel all future practices'));
@@ -443,6 +450,23 @@ describe('practice detail: the coach', () => {
     expect(mockCancelSeries).toHaveBeenCalledWith({ seriesId: 'series-1', practiceId: 'p1' });
     expect(mockToast).toHaveBeenCalledWith('Series cancelled: 7 upcoming practices removed', 'success');
     expect(mockRouter.back).toHaveBeenCalled();
+  });
+
+  it('cancelling the series from a session that has started keeps that session', async () => {
+    mockPractice = practice({
+      seriesId: 'series-1',
+      series: SERIES_INFO,
+      startsAt: new Date(Date.now() - 3 * 86_400_000).toISOString(),
+    });
+    const view = render(<PracticeDetailScreen />);
+    fireEvent.press(view.getByLabelText('Practice options'));
+    fireEvent.press(view.getByText('Cancel all future practices'));
+    expect(await view.findByText(/Upcoming practices and their answers are removed/, {}, { timeout: 2000 })).toBeTruthy();
+    await act(async () => {
+      fireEvent.press(view.getByText('Cancel all future practices'));
+    });
+    // History stays: the request names no session to delete.
+    expect(mockCancelSeries).toHaveBeenCalledWith({ seriesId: 'series-1', practiceId: undefined });
   });
 
   it('a cancelled occurrence of an active series still reaches "Edit all future"', () => {
