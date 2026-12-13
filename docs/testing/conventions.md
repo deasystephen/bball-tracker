@@ -78,6 +78,10 @@ A bug where the API rejected valid league IDs (`downtown-youth-league`) wasn't c
 
 The fix: Add API integration tests AND schema validation tests for every endpoint.
 
+## Dates in fixtures
+
+A fixture whose date is compared with the clock is written relative to now. When the code under test reads `Date.now()` (a session that "has not started", a link that "has expired"), give the fixture `new Date(Date.now() ± n)`, never a calendar date. `mobile/__tests__/app/practices.test.tsx` carried a practice dated 2026-12-01; the day after, the screen stopped naming it for deletion, `Test Mobile` went red on every pull request and nothing could merge until the fixture changed. A fixed date is fine where only its formatting or its time zone is under test.
+
 ## Mobile source-scanning guards
 - Guard tests that read mobile source walk it through `mobile/__tests__/helpers/source-files.ts`
   (`MOBILE_ROOT`, `sourceFiles(dir, extensions)`, `scanLines(fileName, text, pattern)`); a new guard uses
